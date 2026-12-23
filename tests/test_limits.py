@@ -124,6 +124,15 @@ async def test_long_context_is_cut_to_its_end():
     assert len(context) <= 100 and context.endswith("the last message")
 
 
+async def test_zero_context_limit_sends_empty_context():
+    fake = judge("spend-2", Limits())
+    turn = Turn("and for April?", context="synthetic conversation")
+    await SkillRouter(CATALOG, fake, Settings(context_chars=0)).decide(turn)
+
+    assert fake.calls
+    assert all(state["context"] == "" for state, _ in fake.calls)
+
+
 def test_settings_that_cannot_fit_the_judge_fail_at_once():
     with pytest.raises(JudgeMisconfigured, match="limit"):
         SkillRouter(CATALOG, judge("x", SMALL), Settings(head_chars=5000))
